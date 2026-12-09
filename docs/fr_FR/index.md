@@ -128,4 +128,6 @@ Il faudra au minimum fournir:
 
 # Vous aimez le plugin?
 
-<a href="https://www.buymeacoffee.com/mips2648" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/default-orange.png" alt="Buy Me A Coffee" height="41" width="174"></a>
+S'il vous facilite le quotidien, un petit soutien aide à faire vivre le projet.
+
+[![Sponsor Mips2648](https://img.shields.io/badge/Sponsor-Mips2648-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/Mips2648)

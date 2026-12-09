@@ -7,10 +7,13 @@ pluginId: kroomba
 
 # Changelog
 
-## 2026-08-02
+## 2026-11-16
 
 - Mise à jour de dépendances
-- Correction sur sauvegarde des configs lors de la découverte via le cloud
+
+## 2026-08-02
+
+- Correction de la sauvegarde des configs lors de la découverte via le cloud
 - Mise en place d'un nouveau flux de déploiement pour la documentation
 - Mise à jour de dépendances
 - Jeedom v4.5 requis
