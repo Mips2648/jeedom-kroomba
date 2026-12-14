@@ -28,6 +28,8 @@ class kroomba extends eqLogic {
     const CFG_MAC = 'mac';
     const CFG_IP_ADDR = 'netinfo_addr';
 
+    const CFG_DEF_PORT = 55072;
+
     const MODEL_FAMILY_ROOMBA = 'Roomba';
     const MODEL_FAMILY_ROOMBA_CARPET_BOOST = 'RoombaCarpetBoost';
     const MODEL_FAMILY_BRAAVA = 'BraavaJet';
@@ -35,11 +37,11 @@ class kroomba extends eqLogic {
     private static $_MQTT2 = 'mqtt2';
     private static $_daemon_restart_needed = false;
 
-    protected static function getSocketPort() {
-        return config::byKey('socketport', __CLASS__, 55072);
+    protected static function getSocketPort(): int {
+        return (int)config::byKey('socketport', __CLASS__, self::CFG_DEF_PORT);
     }
 
-    public static function templateWidget() {
+    public static function templateWidget(): array {
         $return = array('info' => array('string' => array()));
         $return['info']['string']['state'] = array(
             'template' => 'tmplmultistate',
@@ -103,16 +105,16 @@ class kroomba extends eqLogic {
         return $return;
     }
 
-    private static function getTopicPrefix() {
+    private static function getTopicPrefix(): string {
         return 'iRobot';
     }
 
-    public static function dependancy_install() {
+    public static function dependancy_install(): array {
         log::remove(__CLASS__ . '_update');
         return array('script' => __DIR__ . '/../../resources/install_#stype#.sh', 'log' => log::getPathToLog(__CLASS__ . '_update'));
     }
 
-    public static function dependancy_info() {
+    public static function dependancy_info(): array {
         $return = array();
         $return['log'] = log::getPathToLog(__CLASS__ . '_update');
         $return['progress_file'] = jeedom::getTmpFolder(__CLASS__) . '/dependance';
@@ -127,7 +129,7 @@ class kroomba extends eqLogic {
         return $return;
     }
 
-    public static function deamon_info() {
+    public static function deamon_info(): array {
         $return = array();
         $return['log'] = __CLASS__;
         $return['launchable'] = 'ok';
@@ -152,13 +154,13 @@ class kroomba extends eqLogic {
         return $return;
     }
 
-    public static function removeMQTTTopicRegistration() {
+    public static function removeMQTTTopicRegistration(): void {
         $topic = self::getTopicPrefix();
         log::add(__CLASS__, 'debug', "Stop listening to topic:'{$topic}'");
         self::$_MQTT2::removePluginTopic($topic);
     }
 
-    public static function deamon_start() {
+    public static function deamon_start(): bool {
         $topic_prefix = self::getTopicPrefix();
         self::$_MQTT2::addPluginTopic(__CLASS__, $topic_prefix);
         log::add(__CLASS__, 'debug', "Listening to topic:'{$topic_prefix}'");
@@ -208,9 +210,10 @@ class kroomba extends eqLogic {
             return false;
         }
         message::removeAll(__CLASS__, 'unableStartDeamon');
+        return true;
     }
 
-    public static function deamon_stop() {
+    public static function deamon_stop(): void {
         $pid_file = jeedom::getTmpFolder(__CLASS__) . '/daemon.pid';
         if (file_exists($pid_file)) {
             $pid = intval(trim(file_get_contents($pid_file)));
@@ -222,13 +225,7 @@ class kroomba extends eqLogic {
         sleep(1);
     }
 
-    public static function backupExclude() {
-        return [
-            'resources/venv'
-        ];
-    }
-
-    public static function discoverRobots($login = '', $password = '', $address = '255.255.255.255') {
+    public static function discoverRobots(string $login = '', string $password = '', string $address = '255.255.255.255') {
         $deamon_info = self::deamon_info();
         if ($deamon_info['state'] != 'ok') {
             throw new RuntimeException(__('Le démon n\'est pas démarré', __FILE__));
@@ -247,13 +244,7 @@ class kroomba extends eqLogic {
         ));
     }
 
-    /**
-     *
-     * @param string $blid
-     * @param array $data
-     * @return kroomba
-     */
-    private static function getRobot($blid, $data) {
+    private static function getRobot(string $blid, array $data): kroomba {
         $eqLogic = null;
         $name = $data['name'] ?? '';
         if (isset($data['detectedPad'])) {
@@ -300,12 +291,11 @@ class kroomba extends eqLogic {
         return $eqLogic;
     }
 
-    public static function handleMqttMessage($_message) {
+    public static function handleMqttMessage(array $_message): void {
         log::add(__CLASS__, 'debug', 'handle Mqtt Message:' . json_encode($_message));
         if (isset($_message[self::getTopicPrefix()]) && isset($_message[self::getTopicPrefix()]['feedback'])) {
             $feedback = $_message[self::getTopicPrefix()]['feedback'];
             foreach ($feedback as $robot => $data) {
-                log::add(__CLASS__, 'debug', "Message for robot: {$robot}");
                 $roomba = self::getRobot($robot, $data);
                 if (!$roomba) {
                     log::add(__CLASS__, 'debug', 'no robot yet, waiting first payload');
@@ -366,7 +356,7 @@ class kroomba extends eqLogic {
                         case 'lastCommand_regions':
                         case 'lastCommand_user_pmapv_id':
                             if (isset($data['lastCommand_pmap_id'], $data['lastCommand_user_pmapv_id'], $data['lastCommand_regions'])) {
-                                $roomba->create_start_regions_cmd($data['lastCommand_pmap_id'], $data['lastCommand_user_pmapv_id'], $data['lastCommand_regions']);
+                                $roomba->createStartRegionsCmd($data['lastCommand_pmap_id'], $data['lastCommand_user_pmapv_id'], $data['lastCommand_regions']);
                             }
                             break;
                         case 'signal_rssi':
@@ -389,7 +379,7 @@ class kroomba extends eqLogic {
         }
     }
 
-    private function create_start_regions_cmd(string $pmap_id, string $user_pmapv_id, $regions) {
+    private function createStartRegionsCmd(string $pmap_id, string $user_pmapv_id, iterable $regions): void {
         if (empty($pmap_id) || empty($user_pmapv_id) || empty($regions) || !is_iterable($regions))
             return;
 
@@ -428,7 +418,7 @@ class kroomba extends eqLogic {
         }
     }
 
-    public function createCommands($commandType = '') {
+    public function createCommands($commandType = ''): void {
         $cmds = self::getCommandsFileContent(__DIR__ . '/../config/commands.json');
 
         if ($commandType != '') {
@@ -444,31 +434,31 @@ class kroomba extends eqLogic {
         }
     }
 
-    public function postInsert() {
+    public function postInsert(): void {
         $this->createCommands();
     }
 
-    public function preUpdate() {
+    public function preUpdate(): void {
         if ($this->getIsEnable() != eqLogic::byId($this->getId())->getIsEnable()) {
             log::add(__CLASS__, 'debug', "enable changed");
             self::$_daemon_restart_needed = true;
         }
     }
 
-    public function postUpdate() {
+    public function postUpdate(): void {
         if (self::$_daemon_restart_needed) {
             log::add(__CLASS__, 'debug', "active eqLogic changed, restarting daemon");
             self::executeAsync('deamon_start');
         }
     }
 
-    public function publish_message(string $type, string $payload) {
+    public function publish_message(string $type, string $payload): void {
         self::$_MQTT2::publish(kroomba::getTopicPrefix() . "/{$type}/" . $this->getLogicalId(), $payload);
     }
 }
 
 class kroombaCmd extends cmd {
-    public function formatValueWidget($value) {
+    public function formatValueWidget(string $value): string {
         switch ($this->getLogicalId()) {
             case 'detectedPad':
                 switch ($value) {

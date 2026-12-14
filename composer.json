@@ -6,10 +6,11 @@
         "sort-packages": true,
         "allow-plugins": {},
         "platform": {
-            "php": "7.4"
+            "php": "8.2"
         }
     },
     "require": {
+        "php": "^8.2",
         "mips/jeedom-tools": "^2"
     }
 }
