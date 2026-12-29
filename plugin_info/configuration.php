@@ -24,13 +24,6 @@ if (!isConnect()) {
 ?>
 <form class="form-horizontal">
     <fieldset>
-        <legend><i class="fas fa-university"></i> {{Démon}}</legend>
-        <div class="form-group">
-            <label class="col-sm-4 control-label">{{Port socket interne}}</label>
-            <div class="col-sm-2">
-                <input class="configKey form-control" data-l1key="socketport" placeholder="<?php echo kroomba::CFG_DEF_PORT; ?>" />
-            </div>
-        </div>
         <legend><i class="fas fa-skull-crossbones"></i> {{Zone danger}}</legend>
         <div class="form-group">
             <label class="col-sm-4 control-label">{{Configuration robots}}</label>

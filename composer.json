@@ -11,6 +11,6 @@
     },
     "require": {
         "php": "^8.2",
-        "mips/jeedom-tools": "^2"
+        "mips/jeedom-tools": "^3.1"
     }
 }

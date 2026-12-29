@@ -17,10 +17,18 @@
 */
 require_once __DIR__ . '/../../../../core/php/core.inc.php';
 
-require_once __DIR__ . '/../../vendor/autoload.php';
+if (file_exists(__DIR__ . '/../../vendor/autoload.php')) {
+  require_once __DIR__ . '/../../vendor/autoload.php';
+}
+if (!trait_exists('Mips\JeedomTools\BaseDaemonTrait')) {
+  log::add(basename(__FILE__, '.class.php'), 'warning', 'Dépendances composer absentes ou obsolètes');
+  return;
+}
 
 class kroomba extends eqLogic {
-    use MipsEqLogicTrait;
+    use \Mips\JeedomTools\EqLogicTrait;
+    use \Mips\JeedomTools\UnixSocketDaemonTrait;
+    use \Mips\JeedomTools\PythonRequirementsTrait;
 
     const PYTHON_PATH = __DIR__ . '/../../resources/venv/bin/python3';
 
@@ -28,18 +36,12 @@ class kroomba extends eqLogic {
     const CFG_MAC = 'mac';
     const CFG_IP_ADDR = 'netinfo_addr';
 
-    const CFG_DEF_PORT = 55072;
-
     const MODEL_FAMILY_ROOMBA = 'Roomba';
     const MODEL_FAMILY_ROOMBA_CARPET_BOOST = 'RoombaCarpetBoost';
     const MODEL_FAMILY_BRAAVA = 'BraavaJet';
 
     private static $_MQTT2 = 'mqtt2';
     private static $_daemon_restart_needed = false;
-
-    protected static function getSocketPort(): int {
-        return (int)config::byKey('socketport', __CLASS__, self::CFG_DEF_PORT);
-    }
 
     public static function templateWidget(): array {
         $return = array('info' => array('string' => array()));
@@ -133,15 +135,7 @@ class kroomba extends eqLogic {
         $return = array();
         $return['log'] = __CLASS__;
         $return['launchable'] = 'ok';
-        $return['state'] = 'nok';
-        $pid_file = jeedom::getTmpFolder(__CLASS__) . '/daemon.pid';
-        if (file_exists($pid_file)) {
-            if (@posix_getsid(trim(file_get_contents($pid_file)))) {
-                $return['state'] = 'ok';
-            } else {
-                shell_exec(system::getCmdSudo() . 'rm -rf ' . $pid_file . ' 2>&1 > /dev/null');
-            }
-        }
+        $return['state'] = self::isDaemonRunning() ? 'ok' : 'nok';
         if (!class_exists(self::$_MQTT2)) {
             $return['launchable'] = 'nok';
             $return['launchable_message'] = __('Le plugin mqtt2 n\'est pas installé', __FILE__);
@@ -160,6 +154,26 @@ class kroomba extends eqLogic {
         self::$_MQTT2::removePluginTopic($topic);
     }
 
+    protected static function getDaemonBootstrapData(): array {
+        $mqttInfos = self::$_MQTT2::getFormatedInfos();
+
+        $excluded_blid = '';
+        foreach (eqLogic::byType(__CLASS__) as $eqlogic) {
+            if ($eqlogic->getIsEnable() == 0) {
+                $excluded_blid .= $eqlogic->getLogicalId() . ',';
+            }
+        }
+
+        return [
+            'host' => (string)$mqttInfos['ip'],
+            'port' => (int)$mqttInfos['port'],
+            'user' => trim($mqttInfos['user']),
+            'password' => trim($mqttInfos['password']),
+            'topic_prefix' => self::getTopicPrefix(),
+            'excluded_blid' => $excluded_blid,
+        ];
+    }
+
     public static function deamon_start(): bool {
         $topic_prefix = self::getTopicPrefix();
         self::$_MQTT2::addPluginTopic(__CLASS__, $topic_prefix);
@@ -172,57 +186,13 @@ class kroomba extends eqLogic {
         }
         message::removeAll(__CLASS__, 'kroomba_no_robot');
 
-        $mqttInfos = self::$_MQTT2::getFormatedInfos();
-
-        $excluded_blid = '';
-        foreach (eqLogic::byType(__CLASS__) as $eqlogic) {
-            if ($eqlogic->getIsEnable() == 0) {
-                $excluded_blid .= $eqlogic->getLogicalId() . ',';
-            }
-        }
-
         $path = realpath(__DIR__ . '/../../resources/kroomba');
-        $cmd = self::PYTHON_PATH . " {$path}/kroombad.py";
-        $cmd .= ' --loglevel ' . log::convertLogLevel(log::getLogLevel(__CLASS__));
-        $cmd .= ' --host ' . $mqttInfos['ip'];
-        $cmd .= ' --port ' . $mqttInfos['port'];
-        $cmd .= ' --user "' . trim(str_replace('"', '\"', $mqttInfos['user'])) . '"';
-        $cmd .= ' --password "' . trim(str_replace('"', '\"', $mqttInfos['password'])) . '"';
-        $cmd .= ' --topic_prefix "' . trim(str_replace('"', '\"', $topic_prefix)) . '"';
-        $cmd .= " --excluded_blid '{$excluded_blid}'";
-        $cmd .= ' --socketport ' . self::getSocketPort();
-        $cmd .= ' --callback ' . network::getNetworkAccess('internal', 'proto:127.0.0.1:port:comp') . '/plugins/kroomba/core/php/jeekroomba.php';
-        $cmd .= ' --apikey ' . jeedom::getApiKey(__CLASS__);
-        $cmd .= ' --pid ' . jeedom::getTmpFolder(__CLASS__) . '/daemon.pid';
-        log::add(__CLASS__, 'info', 'Lancement démon');
-        $result = exec($cmd . ' >> ' . log::getPathToLog(__CLASS__ . '_daemon') . ' 2>&1 &');
-        $i = 0;
-        while ($i < 10) {
-            $deamon_info = self::deamon_info();
-            if ($deamon_info['state'] == 'ok') {
-                break;
-            }
-            sleep(1);
-            $i++;
-        }
-        if ($i >= 10) {
-            log::add(__CLASS__, 'error', __('Impossible de lancer le démon', __FILE__), 'unableStartDeamon');
-            return false;
-        }
-        message::removeAll(__CLASS__, 'unableStartDeamon');
-        return true;
+        return self::launchDaemon(self::PYTHON_PATH, "{$path}/kroombad.py", 'core/php/jeekroomba.php');
     }
 
     public static function deamon_stop(): void {
-        $pid_file = jeedom::getTmpFolder(__CLASS__) . '/daemon.pid';
-        if (file_exists($pid_file)) {
-            $pid = intval(trim(file_get_contents($pid_file)));
-            system::kill($pid);
-        }
-        sleep(1);
+        self::stopDaemon();
         system::kill('kroombad.py');
-        // system::fuserk(config::byKey('socketport', __CLASS__));
-        sleep(1);
     }
 
     public static function discoverRobots(string $login = '', string $password = '', string $address = '255.255.255.255') {
@@ -236,12 +206,15 @@ class kroomba extends eqLogic {
         } else {
             log::add(__CLASS__, 'info', sprintf(__("Découverte du robot avec l'ip %s", __FILE__), $address));
         }
-        self::sendToDaemon(array(
+        $sent = self::sendToDaemon(array(
             'action' => 'discover',
             'login' => $login,
             'password' => $password,
             'address' => $address
         ));
+        if (!$sent) {
+            throw new RuntimeException(__('Impossible de contacter le démon, consultez le log', __FILE__));
+        }
     }
 
     private static function getRobot(string $blid, array $data): kroomba {
@@ -448,7 +421,7 @@ class kroomba extends eqLogic {
     public function postUpdate(): void {
         if (self::$_daemon_restart_needed) {
             log::add(__CLASS__, 'debug', "active eqLogic changed, restarting daemon");
-            self::executeAsync('deamon_start');
+            utils::executeAsync(__CLASS__, 'deamon_start');
         }
     }
 
