@@ -12,7 +12,7 @@
         "Découverte des robots sur tout le réseau...": "Entdeckung von Robotern im gesamten Netzwerk ...",
         "Découverte du robot avec l'ip %s": "Entdeckung des Roboters mit der ip %s",
         "En charge": "Aufgeladen",
-        "Impossible de lancer le démon": "Der Dämon kann nicht gestartet werden",
+        "Impossible de contacter le démon, consultez le log": "Der Daemon konnte nicht kontaktiert werden. Bitte überprüfen Sie das Protokoll.",
         "Inconnu": "Unbekannt",
         "Le démon mqtt2 n\\'est pas demarré": "Der mqtt2-Dämon ist nicht gestartet",
         "Le démon n\\'est pas démarré": "Der Dämon wird nicht gestartet",
@@ -58,8 +58,7 @@
     "plugins\/kroomba\/core\/php\/jeekroomba.php": {
         "Aucun robot configuré, veuillez lancer une découverte depuis la page de gestion des équipements du plugin": "Kein Roboter konfiguriert, bitte starten Sie eine Entdeckung von der Geräteverwaltungsseite des Plugins aus",
         "Découverte réussie": "Erfolgreiche Entdeckung",
-        "Echec de la découverte, veuillez consulter le log du démon": "Discovery fehlgeschlagen, bitte sehen Sie sich das Log des Daemons an",
-        "Vous n\\'etes pas autorisé à effectuer cette action": "Sie sind nicht berechtigt, diese Aktion durchzuführen"
+        "Echec de la découverte, veuillez consulter le log du démon": "Discovery fehlgeschlagen, bitte sehen Sie sich das Log des Daemons an"
     },
     "plugins\/kroomba\/desktop\/js\/configuration.js": {
         "Etes-vous sûr de vouloir supprimer les configurations connues des robots?<br\/>Vous devrez refaire le processus de découverte ensuite.": "Sind Sie sicher, dass Sie die bekannten Konfigurationen von Robotern entfernen wollen?<br\/>Sie müssen den Entdeckungsprozess danach erneut durchführen.",
@@ -143,13 +142,13 @@
     },
     "plugins\/kroomba\/plugin_info\/configuration.php": {
         "Configuration robots": "Konfiguration von Robotern",
-        "Démon": "Dämon",
-        "Port socket interne": "Interner Socket-Port",
         "Supprimer toutes les configurations connues des robots": "Löschen aller bekannten Roboterkonfigurationen",
         "Zone danger": "Gefahrenbereich"
     },
     "plugins\/kroomba\/plugin_info\/install.php": {
         "Cette mise à jour nécessite de réinstaller les dépendances même si elles sont marquées comme OK": "Dieses Update erfordert eine Neuinstallation der Abhängigkeiten, auch wenn sie als OK markiert sind",
-        "Veuilez vérifier les dépendances": "Bitte überprüfen Sie die Abhängigkeiten"
+        "Pour relancer l\\'installation, désactivez puis réactivez le plugin, ou exécutez en SSH :": "Um die Installation neu zu starten, deaktivieren Sie das Plugin und aktivieren Sie es anschließend wieder, oder führen Sie folgenden Befehl über SSH aus:",
+        "Veuilez vérifier les dépendances": "Bitte überprüfen Sie die Abhängigkeiten",
+        "Échec de l\\'installation des dépendances composer, consultez le log": "Die Installation der Composer-Abhängigkeiten ist fehlgeschlagen. Bitte überprüfen Sie das Protokoll."
     }
 }

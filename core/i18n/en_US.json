@@ -12,7 +12,7 @@
         "Découverte des robots sur tout le réseau...": "Discover robots all over the network...",
         "Découverte du robot avec l'ip %s": "Discovering the robot with ip %s",
         "En charge": "Under load",
-        "Impossible de lancer le démon": "Unable to start daemon",
+        "Impossible de contacter le démon, consultez le log": "Unable to contact the daemon; check the log",
         "Inconnu": "Unknown",
         "Le démon mqtt2 n\\'est pas demarré": "Mqtt2 daemon not started",
         "Le démon n\\'est pas démarré": "Daemon not started",
@@ -58,8 +58,7 @@
     "plugins\/kroomba\/core\/php\/jeekroomba.php": {
         "Aucun robot configuré, veuillez lancer une découverte depuis la page de gestion des équipements du plugin": "No robot configured, please launch a discovery from the plugin's equipment management page",
         "Découverte réussie": "Successful discovery",
-        "Echec de la découverte, veuillez consulter le log du démon": "Discovery failed, please check daemon log",
-        "Vous n\\'etes pas autorisé à effectuer cette action": "You are not authorized to perform this action"
+        "Echec de la découverte, veuillez consulter le log du démon": "Discovery failed, please check daemon log"
     },
     "plugins\/kroomba\/desktop\/js\/configuration.js": {
         "Etes-vous sûr de vouloir supprimer les configurations connues des robots?<br\/>Vous devrez refaire le processus de découverte ensuite.": "Are you sure you want to delete known robot configurations?<br\/>You'll have to redo the discovery process afterwards.",
@@ -143,13 +142,13 @@
     },
     "plugins\/kroomba\/plugin_info\/configuration.php": {
         "Configuration robots": "Robot configuration",
-        "Démon": "Daemon",
-        "Port socket interne": "Internal socket port",
         "Supprimer toutes les configurations connues des robots": "Delete all known robot configurations",
         "Zone danger": "Danger zone"
     },
     "plugins\/kroomba\/plugin_info\/install.php": {
         "Cette mise à jour nécessite de réinstaller les dépendances même si elles sont marquées comme OK": "This update requires you to reinstall dependencies even if they are marked as OK",
-        "Veuilez vérifier les dépendances": "Please check dependencies"
+        "Pour relancer l\\'installation, désactivez puis réactivez le plugin, ou exécutez en SSH :": "To restart the installation, disable and then re-enable the plugin, or run the following command via SSH:",
+        "Veuilez vérifier les dépendances": "Please check dependencies",
+        "Échec de l\\'installation des dépendances composer, consultez le log": "Failed to install Composer dependencies; check the log"
     }
 }
