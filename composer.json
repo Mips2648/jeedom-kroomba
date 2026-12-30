@@ -1,5 +1,6 @@
 {
     "name": "mips/jeedom-kroomba",
+    "version": "1.0.0",
     "config": {
         "optimize-autoloader": true,
         "preferred-install": "dist",
