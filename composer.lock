@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "455313d735134c449f054023dc46fdd6",
+    "content-hash": "8d2a34eaa8b9ae670e6efa3315c1210c",
     "packages": [
         {
             "name": "mips/jeedom-tools",
