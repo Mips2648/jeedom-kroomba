@@ -21,8 +21,10 @@ require_once __DIR__ . '/../../../core/php/core.inc.php';
 function InstallComposerDependencies() {
     $pluginId = basename(realpath(__DIR__ . '/..'));
     log::add($pluginId, 'info', 'Install composer dependencies');
-    $cmd = 'cd ' . __DIR__ . '/../;export COMPOSER_ALLOW_SUPERUSER=1;export COMPOSER_HOME="/tmp/composer";' . system::getCmdSudo() . 'composer install --no-ansi --no-dev --no-interaction --no-plugins --no-progress --no-scripts --optimize-autoloader;' . system::getCmdSudo() . ' chown -R www-data:www-data *';
-    shell_exec($cmd);
+    log::remove("{$pluginId}_composer");
+    $script = escapeshellarg(__DIR__ . '/../resources/install_composer.sh');
+    $log = escapeshellarg(log::getPathToLog("{$pluginId}_composer"));
+    exec(system::getCmdSudo() . '/bin/bash ' . $script . ' >> ' . $log . ' 2>&1');
 }
 
 function kroomba_post_plugin_install() {
@@ -32,6 +34,10 @@ function kroomba_post_plugin_install() {
 function kroomba_install() {
     $pluginId = basename(realpath(__DIR__ . '/..'));
 
+    if (!class_exists($pluginId)) {
+        InstallComposerDependencies();
+    }
+
     config::save('api', config::genKey(), $pluginId);
     config::save("api::{$pluginId}::mode", 'localhost');
     config::save("api::{$pluginId}::restricted", 1);
@@ -39,6 +45,14 @@ function kroomba_install() {
 
 function kroomba_update() {
     $pluginId = basename(realpath(__DIR__ . '/..'));
+
+    if (!class_exists($pluginId)) {
+        $command = 'sudo bash ' . realpath(__DIR__ . '/../resources/install_composer.sh');
+        message::add($pluginId, __('Échec de l\'installation des dépendances composer, consultez le log', __FILE__) . ' ' . $pluginId . '_composer. ' . __('Pour relancer l\'installation, désactivez puis réactivez le plugin, ou exécutez en SSH :', __FILE__) . ' ' . $command);
+        return;
+    }
+
+    config::remove('socketport', $pluginId);
 
     config::save('api', config::genKey(), $pluginId);
     config::save("api::{$pluginId}::mode", 'localhost');
@@ -66,5 +80,7 @@ function kroomba_remove() {
     config::remove("api::{$pluginId}::mode");
     config::remove("api::{$pluginId}::restricted");
 
-    kroomba::removeMQTTTopicRegistration();
+    if (class_exists($pluginId)) {
+        kroomba::removeMQTTTopicRegistration();
+    }
 }

@@ -4,29 +4,36 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9591aedaa5b13f7ec3da540d59b12849",
+    "content-hash": "8d2a34eaa8b9ae670e6efa3315c1210c",
     "packages": [
         {
             "name": "mips/jeedom-tools",
-            "version": "v2.0.1",
+            "version": "v3.1.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Mips2648/jeedom-tools.git",
-                "reference": "7269ccae1b17d664bbb2371c825846a246dd8ef7"
+                "reference": "4e9dd08e3f5624bb15ce1c1300f29e22fc84e1e1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Mips2648/jeedom-tools/zipball/7269ccae1b17d664bbb2371c825846a246dd8ef7",
-                "reference": "7269ccae1b17d664bbb2371c825846a246dd8ef7",
+                "url": "https://api.github.com/repos/Mips2648/jeedom-tools/zipball/4e9dd08e3f5624bb15ce1c1300f29e22fc84e1e1",
+                "reference": "4e9dd08e3f5624bb15ce1c1300f29e22fc84e1e1",
                 "shasum": ""
+            },
+            "require": {
+                "ext-json": "*",
+                "php": ">=7.4"
             },
             "require-dev": {
                 "phpunit/phpunit": "^9.6"
             },
             "type": "library",
             "autoload": {
-                "psr-0": {
-                    "MipsEqLogicTrait": "src/"
+                "files": [
+                    "src/functions.php"
+                ],
+                "psr-4": {
+                    "Mips\\JeedomTools\\": "src/"
                 }
             },
             "notification-url": "https://packagist.org/downloads/",
@@ -41,9 +48,15 @@
             "description": "Jeedom tools for plugin dev",
             "support": {
                 "issues": "https://github.com/Mips2648/jeedom-tools/issues",
-                "source": "https://github.com/Mips2648/jeedom-tools/tree/v2.0.1"
+                "source": "https://github.com/Mips2648/jeedom-tools/tree/v3.1.2"
             },
-            "time": "2026-01-28T08:59:18+00:00"
+            "funding": [
+                {
+                    "url": "https://github.com/Mips2648",
+                    "type": "github"
+                }
+            ],
+            "time": "2027-01-02T11:41:53+00:00"
         }
     ],
     "packages-dev": [],
@@ -52,10 +65,12 @@
     "stability-flags": {},
     "prefer-stable": false,
     "prefer-lowest": false,
-    "platform": {},
+    "platform": {
+        "php": "^8.2"
+    },
     "platform-dev": {},
     "platform-overrides": {
-        "php": "7.4"
+        "php": "8.2"
     },
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.9.0"
 }

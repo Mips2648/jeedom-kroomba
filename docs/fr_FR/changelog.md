@@ -7,10 +7,17 @@ pluginId: kroomba
 
 # Changelog
 
-## 2026-08-02
+## 2026-12-31
 
 - Mise à jour de dépendances
-- Correction sur sauvegarde des configs lors de la découverte via le cloud
+- Debian 12 & PHP 8.2+ requis
+- Jeedom v4.6 requis
+- Le démon communique désormais par socket Unix (plus de port à configurer) et ne reçoit plus aucun secret en ligne de commande
+- La page de configuration du plugin est désormais réservée aux administrateurs
+
+## 2026-08-02
+
+- Correction de la sauvegarde des configs lors de la découverte via le cloud
 - Mise en place d'un nouveau flux de déploiement pour la documentation
 - Mise à jour de dépendances
 - Jeedom v4.5 requis

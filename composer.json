@@ -1,15 +1,17 @@
 {
     "name": "mips/jeedom-kroomba",
+    "version": "1.0.0",
     "config": {
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,
         "allow-plugins": {},
         "platform": {
-            "php": "7.4"
+            "php": "8.2"
         }
     },
     "require": {
-        "mips/jeedom-tools": "^2"
+        "php": "^8.2",
+        "mips/jeedom-tools": "^3.1"
     }
 }

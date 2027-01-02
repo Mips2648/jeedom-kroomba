@@ -18,21 +18,9 @@
 try {
     require_once __DIR__ . "/../../../../core/php/core.inc.php";
 
-    if (!jeedom::apiAccess(init('apikey'), 'kroomba')) {
-        echo __('Vous n\'etes pas autorisé à effectuer cette action', __FILE__);
-        die();
-    }
-
-    if (init('test') != '') {
-        echo 'OK';
-        log::add('kroomba', 'debug', 'test from daemon');
-        die();
-    }
-    $result = json_decode(file_get_contents("php://input"), true);
-    if (!is_array($result)) {
-        die();
-    } elseif (isset($result['discover'])) {
-        if ($result['discover']) {
+    $data = kroomba::handleDaemonCallback();
+    if (isset($data['discover'])) {
+        if ($data['discover']) {
             $message = __('Découverte réussie', __FILE__);
             log::add('kroomba', 'info', $message);
             event::add('jeedom::alert', array(
@@ -49,8 +37,8 @@ try {
                 'message' => $message,
             ));
         }
-    } elseif (isset($result['msg'])) {
-        if ($result['msg'] == 'NO_ROBOT') {
+    } elseif (isset($data['msg'])) {
+        if ($data['msg'] == 'NO_ROBOT') {
             message::add('kroomba', __('Aucun robot configuré, veuillez lancer une découverte depuis la page de gestion des équipements du plugin', __FILE__), '', 'kroomba_no_robot');
         }
     }

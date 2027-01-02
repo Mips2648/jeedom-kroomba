@@ -24,8 +24,8 @@ Il comporte un Widget desktop.
 
 | Composant | Version                     |
 |-----------|-----------------------------|
-| Debian    | Bullseye(11) & Bookworm(12) |
-| Jeedom    | >= 4.5                      |
+| Debian    | Bookworm(12) & Trixie(13)   |
+| Jeedom    | >= 4.6                      |
 
 # Installation
 
@@ -43,7 +43,6 @@ Ensuite, il faudra éventuellement le configurer (voir documentation du plugin *
 Dans la page de configuration du plugin, vous pouvez modifier les options suivantes:
 
 - Le topic de base sous lequel le plugin va publier les informations. Par défaut le plugin publiera sous le topic *iRobot*; vous n'avez pas besoin de le modifier si cela vous convient
-- Le port d'écoute du démon du plugin. Ne modifiez cette valeur que si vous comprenez le fonctionnement et uniquement si vous avez un conflit avec un autre plugin.
 
 Si les dépendances ont bien été installées et que le plugin *MQTT Manager* est démarré et fonctionnel, vous pouvez lancer le démon.
 
@@ -128,4 +127,6 @@ Il faudra au minimum fournir:
 
 # Vous aimez le plugin?
 
-<a href="https://www.buymeacoffee.com/mips2648" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/default-orange.png" alt="Buy Me A Coffee" height="41" width="174"></a>
+S'il vous facilite le quotidien, un petit soutien aide à faire vivre le projet.
+
+[![Sponsor Mips2648](https://img.shields.io/badge/Sponsor-Mips2648-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/Mips2648)

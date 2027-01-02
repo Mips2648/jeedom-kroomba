@@ -74,7 +74,7 @@ class kroomba(BaseDaemon):
     async def on_stop(self):
         await self.__disconnect_robots()
 
-    async def on_message(self, message: list):
+    async def on_message(self, message: dict):
         if message['action'] == 'discover':
             try:
                 result = await self._robot_configs.discover(message['address'], message['login'], message['password'])

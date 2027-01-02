@@ -11,9 +11,9 @@
 	},
 	"licence": "AGPL",
 	"author": "Mips",
-	"require": "4.5",
+	"require": "4.6",
 	"os": {
-		"min": 11
+		"min": 12
 	},
 	"category": "devicecommunication",
 	"hasDependency": true,

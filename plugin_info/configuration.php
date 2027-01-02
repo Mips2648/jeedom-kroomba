@@ -17,20 +17,13 @@
 
 require_once __DIR__ . '/../../../core/php/core.inc.php';
 include_file('core', 'authentification', 'php');
-if (!isConnect()) {
+if (!isConnect('admin')) {
     include_file('desktop', '404', 'php');
     die();
 }
 ?>
 <form class="form-horizontal">
     <fieldset>
-        <legend><i class="fas fa-university"></i> {{Démon}}</legend>
-        <div class="form-group">
-            <label class="col-sm-4 control-label">{{Port socket interne}}</label>
-            <div class="col-sm-2">
-                <input class="configKey form-control" data-l1key="socketport" placeholder="55072" />
-            </div>
-        </div>
         <legend><i class="fas fa-skull-crossbones"></i> {{Zone danger}}</legend>
         <div class="form-group">
             <label class="col-sm-4 control-label">{{Configuration robots}}</label>
